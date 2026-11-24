@@ -18,8 +18,6 @@ dev_setup_unload() {
 # Source user config if it exists
 [ -f "$HOME/.devsetuprc" ] && source "$HOME/.devsetuprc"
 
-source "${${(%):-%N}:A:h}/zsh/fzf.sh"
-
 settings-set() {
     if (( $# != 2 )); then
         print -u2 -- 'Usage: settings-set KEY VALUE'
@@ -761,6 +759,7 @@ _work_script_template() {
     cat <<'EOF'
 #!/usr/bin/env zsh
 source ~/.config/dev-setup/dev/common.sh
+source $HOME/.zshrc
 
 export PYTHONPATH=${PYTHONPATH}
 
@@ -1028,4 +1027,5 @@ cat_info() { _cat_color '0;36' "$@"; }
 cat_debug() { _cat_color '0;90' "$@"; }
 cat_header() { _cat_color '1;4;36' "$@"; }
 
+source "${${(%):-%N}:A:h}/zsh/fzf.sh"
 # vim: sw=4

@@ -19,6 +19,11 @@ prompt_pwd_short() {
 # ==============================================================================
 # macos util functions
 # ==============================================================================
+lock() {
+    osascript -e 'tell application "System Events" to keystroke "q" using {control down, command down}' || return
+    pmset displaysleepnow
+}
+
 agent() {
     # example: ssh into a clouddesktop
     start_tmux_session_with_args false agent ssh clouddesk || true

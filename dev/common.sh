@@ -18,6 +18,10 @@ dev_setup_unload() {
 # Source user config if it exists
 [ -f "$HOME/.devsetuprc" ] && source "$HOME/.devsetuprc"
 
+coded() {
+    codex --dangerously-bypass-approvals-and-sandbox "$@"
+}
+
 settings-set() {
     if (( $# != 2 )); then
         print -u2 -- 'Usage: settings-set KEY VALUE'

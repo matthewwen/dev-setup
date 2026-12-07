@@ -92,6 +92,7 @@ the tmux-style keybindings in `herdr/config.toml` with:
 
 | Command | Description |
 |---------|-------------|
+| `coded [args...]` | run Codex with approvals and sandboxing disabled, forwarding all arguments |
 | `ws [dir] [worktree]` | cd into a package under `DEV_WS`, or into its `.claude/worktrees/<worktree>` (tab-complete) |
 | `mr [dir]` | cd into a directory under `MR_WS` (directories only, tab-complete) |
 | `sync_command <host> [dest]` | rsync current directory to a remote SSH host |

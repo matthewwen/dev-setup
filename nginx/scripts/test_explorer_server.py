@@ -131,6 +131,21 @@ class FilesTest(unittest.TestCase):
         with open(self.doc, encoding="utf-8") as handle:
             return handle.read()
 
+    def test_edit_through_directory_link_inside_real_webroot_directories(self):
+        with tempfile.TemporaryDirectory() as external:
+            target = os.path.join(external, "plan.md")
+            write(target, "draft", 1000)
+            parent = os.path.join(self.root, "docs", "archive")
+            os.makedirs(parent)
+            os.symlink(external, os.path.join(parent, "project"))
+            path = "docs/archive/project/plan.md"
+            code, before = self.get(path=path)
+            self.assertEqual(code, 200)
+            code, _ = self.post({"op": "write", "path": path, "content": "edited", "if_match": before["sha256"]})
+            self.assertEqual(code, 200)
+            with open(target, encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), "edited")
+
     def test_write_with_a_stale_hash_is_a_conflict_that_names_the_current_hash(self):
         _code, before = self.get(path="plan.md")
         write(self.doc, "changed elsewhere\n", 2000)

@@ -46,13 +46,20 @@ def store_dir():
 
 
 def allowed_roots(root):
-    """(real path, key prefix) pairs: the webroot and each top-level entry."""
     roots = [(os.path.realpath(root), "")]
-    try:
-        for entry in os.scandir(root):
-            roots.append((os.path.realpath(entry.path), entry.name))
-    except OSError:
-        pass
+    pending = [root]
+    while pending:
+        directory = pending.pop()
+        try:
+            with os.scandir(directory) as entries:
+                for entry in entries:
+                    is_link = entry.is_symlink()
+                    if directory == root or is_link:
+                        roots.append((os.path.realpath(entry.path), os.path.relpath(entry.path, root)))
+                    if entry.is_dir(follow_symlinks=False):
+                        pending.append(entry.path)
+        except OSError:
+            continue
     return roots
 
 
@@ -61,7 +68,7 @@ def key_for(path, root):
 
     The webroot is a farm of symlinks, so one file has a path on disk and a
     different path under the webroot. Take the longest real-path match among
-    the webroot and its top-level entries. Raise ValueError outside them all.
+    the allowed roots. Raise ValueError outside them all.
     """
     real = os.path.realpath(path)
     candidates = sorted(allowed_roots(root), key=lambda pair: (-len(pair[0]), pair[1]))

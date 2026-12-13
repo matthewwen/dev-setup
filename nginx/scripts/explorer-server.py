@@ -50,13 +50,7 @@ PROMPT_OPS = ("task.create", "task.update", "task.delete", "run.create", "run.up
 
 def allowed_roots():
     """Real paths that a search may touch: the webroot and what it links to."""
-    roots = [os.path.realpath(ROOT)]
-    try:
-        for entry in os.scandir(ROOT):
-            roots.append(os.path.realpath(entry.path))
-    except OSError:
-        pass
-    return roots
+    return [path for path, _ in review_store.allowed_roots(ROOT)]
 
 
 def resolve_scope(rel):

@@ -87,6 +87,19 @@ class KeyForTest(StoreCase):
     def test_real_directory_inside_the_webroot(self):
         self.assertEqual(store.key_for(os.path.join(self.root, "local", "a.md"), self.root), "local/a.md")
 
+    def test_nested_file_link_supplies_its_full_webroot_key(self):
+        linked = os.path.join(self.root, "local", "review.md")
+        os.symlink(self.doc, linked)
+        self.assertEqual(store.key_for(self.doc, self.root), "local/review.md")
+
+    def test_link_inside_external_project_does_not_grant_another_root(self):
+        external = os.path.join(self.tmp, "stray.md")
+        write(external, DOC)
+        linked = os.path.join(self.project, "docs", "stray.md")
+        os.symlink(external, linked)
+        with self.assertRaises(ValueError):
+            store.key_for(linked, self.root)
+
     def test_outside_every_root_raises(self):
         with self.assertRaises(ValueError):
             store.key_for(os.path.join(self.tmp, "stray.md"), self.root)

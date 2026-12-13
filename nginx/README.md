@@ -53,6 +53,8 @@ login user on port 8080, which reads the same files without root.
 
 ## Install
 
+To run the viewer in Docker, follow the [container build and run guide](../dockerfiles/Mkdocs.md).
+
 ```bash
 ./install.sh              # build, render, copy, validate, reload
 ./install.sh --show       # print the detected layout and the installed manifest
@@ -702,3 +704,11 @@ launchctl bootout gui/$(id -u)/com.dev-setup.nginx-explorer
 
 `nginx.conf.default` beside it holds the stock upstream config if you ever want
 a clean baseline. It is not a backup of your current file.
+
+## TypeScript formatting
+
+From the repository root, run `pre-commit install` once per clone. The hook runs
+Prettier on staged TypeScript files in `nginx/`, including TSX components and
+`build.mts`. If it reformats a file, review and stage the formatting before
+retrying the commit. To format all tracked nginx TypeScript files, run
+`pre-commit run nginx-prettier --all-files`.

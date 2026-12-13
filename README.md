@@ -78,6 +78,39 @@ nginxctl on       # enable and start both
 nginxctl status
 ```
 
+### Run the viewer with Docker
+
+Put your files in `~/html`, or symlink `~/html` to an existing directory. Run this block in zsh or Bash. It mounts your home directory read-write at its original path so links into your workspace resolve. Review comments use the same host directory as `mdreview`, and explorer data persists in the `mwen-nginx-viewer-data` Docker volume.
+
+```zsh
+(
+  set -e
+  html_root="$(cd "$HOME/html" && pwd -P)"
+  review_dir="${MD_REVIEW_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/dev-setup/md-review}"
+  mkdir -p "$review_dir"
+  review_dir="$(cd "$review_dir" && pwd -P)"
+
+  mounts=(
+    --mount "type=bind,source=$HOME,target=$HOME"
+    --mount "type=bind,source=$review_dir,target=/var/lib/md-review"
+    --mount "type=volume,source=mwen-nginx-viewer-data,target=/var/lib/nginx-explorer"
+  )
+  if [[ "$html_root" != "$HOME" && "$html_root" != "$HOME/"* ]]; then
+    mounts+=(--mount "type=bind,source=$html_root,target=$html_root")
+  fi
+
+  docker run -d --name dev-setup-mkdocs --restart unless-stopped \
+    -p "${NGINX_VIEWER_BIND:-0.0.0.0}:${NGINX_VIEWER_PORT:-120}:80" \
+    -e "HTML_ROOT=$html_root" -e MD_REVIEW_DIR=/var/lib/md-review \
+    -e "VIEWER_UID=$(id -u)" -e "VIEWER_GID=$(id -g)" \
+    -e "DOCS_API_ENABLED=${DOCS_API_ENABLED:-true}" \
+    "${mounts[@]}" \
+    "${MKDOCS_IMAGE:-ghcr.io/matthewwen/dev-setup-mkdocs:latest}"
+)
+```
+
+Open [the viewer on port 120](http://localhost:120). The default bind address exposes this port on all interfaces. Set `NGINX_VIEWER_BIND=127.0.0.1` before running the block for local-only access. To use a local build, follow the [Docker build instructions](dockerfiles/Mkdocs.md#build-locally) and set `MKDOCS_IMAGE=dev-setup-mkdocs:local`.
+
 ## Herdr
 
 [Herdr](https://github.com/herdrdev/herdr) keeps terminal-based coding agents

@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: nginx-prettier
+        name: Format nginx TypeScript
+        language: node
+        entry: prettier --write
+        additional_dependencies: [prettier@3.6.2]
+        files: '^nginx/.*\.(tsx?|[cm]ts)$'
